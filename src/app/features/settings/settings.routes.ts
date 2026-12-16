@@ -1,15 +1,6 @@
 import { Routes } from '@angular/router';
-import { PageStub } from '../../shared/ui/page-stub';
+import { SettingsPage } from './settings-page';
 
 export const SETTINGS_ROUTES: Routes = [
-  {
-    path: '',
-    component: PageStub,
-    title: 'Налаштування',
-    data: {
-      heading: 'Налаштування',
-      description: 'Профіль, валюта, часовий пояс.',
-      ticket: 'KOP-54',
-    },
-  },
+  { path: '', component: SettingsPage, title: 'Налаштування' },
 ];

@@ -6,6 +6,8 @@ import { authMe } from '../api/generated/fn/auth/auth-me';
 import { authRefresh } from '../api/generated/fn/auth/auth-refresh';
 import { authTelegramLogin } from '../api/generated/fn/auth/auth-telegram-login';
 import { authTokenLogin } from '../api/generated/fn/auth/auth-token-login';
+import { authUpdateMe } from '../api/generated/fn/auth/auth-update-me';
+import { UserUpdate } from '../api/generated/models/user-update';
 import { LoginResult } from '../api/generated/models/login-result';
 import { TelegramLogin } from '../api/generated/models/telegram-login';
 import { UserRead } from '../api/generated/models/user-read';
@@ -36,6 +38,10 @@ export class AuthService {
 
   async loginWithTelegram(data: TelegramLogin): Promise<void> {
     this.start(await this.api.invoke(authTelegramLogin, { body: data }));
+  }
+
+  async updateProfile(changes: UserUpdate): Promise<void> {
+    this.user.set(await this.api.invoke(authUpdateMe, { body: changes }));
   }
 
   /** Makes sure there is a session, restoring it from the refresh token after a reload. */

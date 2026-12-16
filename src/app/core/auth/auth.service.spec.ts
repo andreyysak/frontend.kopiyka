@@ -69,6 +69,15 @@ describe('AuthService', () => {
     expect(auth.isAuthenticated()).toBe(true);
   });
 
+  it('updates the profile and keeps the returned user', async () => {
+    const done = auth.updateProfile({ default_currency: 'EUR' });
+    const req = http.expectOne('/api/v1/auth/me');
+    expect(req.request.method).toBe('PATCH');
+    req.flush({ ...user, default_currency: 'EUR' });
+    await done;
+    expect(auth.currentUser()?.default_currency).toBe('EUR');
+  });
+
   it('stays logged out when the login is refused', async () => {
     const done = auth.loginWithToken('used');
     http.expectOne('/api/v1/auth/token-login').flush({}, { status: 401, statusText: 'no' });

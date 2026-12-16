@@ -18,6 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 (cd ../backend.kopiyka && uv run uvicorn app.main:app --reload)     # API on :8000
 ```
 
+`npm run login` does both steps of logging in: seeds if needed and opens a fresh link in the browser.
+
 Open the printed `http://localhost:4200/auth/callback?token=…` link to log in. It works once, for 5 minutes; run the script again for a new one.
 
 ## Stack
@@ -49,7 +51,7 @@ src/environments/        apiBaseUrl, telegramBotName
 ```
 
 - `/login` and `/auth/callback` render outside the shell; everything else is a child of `core/layout/shell.ts`.
-- Pages not built yet render `shared/ui/page-stub.ts`; a feature ticket replaces its stub in `<name>.routes.ts`.
+- Charts: ECharts, lazy-loaded through `features/dashboard/chart.ts`. Money formatting and timezone-aware dates live in `core/format/` — use them instead of `Intl` or `Date` math in components.
 - `features` may import from `core` and `shared`, never from another feature.
 
 ## Code conventions

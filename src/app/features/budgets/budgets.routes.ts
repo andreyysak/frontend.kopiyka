@@ -1,15 +1,4 @@
 import { Routes } from '@angular/router';
-import { PageStub } from '../../shared/ui/page-stub';
+import { BudgetsPage } from './budgets-page';
 
-export const BUDGETS_ROUTES: Routes = [
-  {
-    path: '',
-    component: PageStub,
-    title: 'Бюджети',
-    data: {
-      heading: 'Бюджети',
-      description: 'Місячні ліміти та скільки від них лишилось.',
-      ticket: 'KOP-54',
-    },
-  },
-];
+export const BUDGETS_ROUTES: Routes = [{ path: '', component: BudgetsPage, title: 'Бюджети' }];

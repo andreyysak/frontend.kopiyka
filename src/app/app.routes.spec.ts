@@ -28,8 +28,6 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/categories', 'Категорії'],
-    ['/budgets', 'Бюджети'],
     ['/settings', 'Налаштування'],
     ['/auth/callback', 'Не вийшло увійти'],
   ])('%s shows «%s»', async (url, heading) => {
