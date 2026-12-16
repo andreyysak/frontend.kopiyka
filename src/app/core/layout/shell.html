@@ -1,0 +1,59 @@
+<aside class="sidebar">
+  <a class="brand" routerLink="/dashboard">
+    <img src="icon-192.png" alt="" width="34" height="34" />
+    <span>копійка</span>
+  </a>
+  <nav aria-label="Головна навігація">
+    @for (item of items; track item.path; let i = $index) {
+      <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-icon [name]="item.icon" />
+        <span>{{ item.label }}</span>
+        <span class="index num" aria-hidden="true">0{{ i + 1 }}</span>
+      </a>
+    }
+  </nav>
+</aside>
+
+<div class="content">
+  <header class="topbar">
+    <a class="brand mobile" routerLink="/dashboard">
+      <img src="icon-192.png" alt="" width="30" height="30" />
+      <span>копійка</span>
+    </a>
+    <div class="actions">
+      <button
+        type="button"
+        class="round"
+        [attr.aria-label]="themeLabel()"
+        [title]="themeLabel()"
+        (click)="theme.cycle()"
+      >
+        <app-icon [name]="theme.theme()" />
+      </button>
+      <a class="round" routerLink="/settings" aria-label="Профіль">
+        <app-icon name="user" />
+      </a>
+    </div>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+</div>
+
+<nav class="bottom" aria-label="Мобільна навігація">
+  @for (item of primary; track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <app-icon [name]="item.icon" />
+      <span>{{ item.label }}</span>
+    </a>
+  }
+  <button type="button" [matMenuTriggerFor]="more">
+    <app-icon name="more" />
+    <span>Ще</span>
+  </button>
+</nav>
+<mat-menu #more="matMenu" yPosition="above">
+  @for (item of secondary; track item.path) {
+    <a mat-menu-item [routerLink]="item.path">{{ item.label }}</a>
+  }
+</mat-menu>

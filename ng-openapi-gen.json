@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "../backend.kopiyka/openapi.json",
+  "output": "src/app/core/api/generated",
+  "ignoreUnusedModels": false
+}
