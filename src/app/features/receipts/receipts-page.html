@@ -1,0 +1,46 @@
+<div class="page">
+  <header class="page-head"><h1>Чеки</h1></header>
+  <app-upload (uploaded)="refresh()" />
+
+  <nav class="tabs" aria-label="Статус чеків">
+    @for (tab of tabs; track tab.label) {
+      <a
+        routerLink="."
+        [queryParams]="tab.value ? { status: tab.value } : {}"
+        [class.active]="filter() === tab.value"
+      >
+        {{ tab.label }}
+      </a>
+    }
+  </nav>
+
+  @if (error(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+
+  <div>
+    @for (receipt of items(); track receipt.id) {
+      <a class="receipt" [routerLink]="[receipt.id]">
+        <app-receipt-file [receiptId]="receipt.id" [thumb]="true" />
+        <span class="what">
+          <span class="title">{{ title(receipt) }}</span>
+          <span class="meta">{{ date(receipt) }}</span>
+        </span>
+        <span class="status" [attr.data-status]="receipt.status">{{ labels[receipt.status] }}</span>
+        @if (amount(receipt); as value) {
+          <span class="amount num">{{ value }}</span>
+        }
+      </a>
+    } @empty {
+      @if (loading()) {
+        <div class="skeleton"></div>
+      } @else if (!error()) {
+        <p class="empty">Чеків тут поки немає.</p>
+      }
+    }
+  </div>
+
+  @if (canLoadMore()) {
+    <button type="button" class="btn more" (click)="more()">Показати ще</button>
+  }
+</div>

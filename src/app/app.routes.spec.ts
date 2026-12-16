@@ -29,7 +29,6 @@ describe('routes', () => {
 
   it.each([
     ['/dashboard', 'Дашборд'],
-    ['/receipts', 'Чеки'],
     ['/categories', 'Категорії'],
     ['/budgets', 'Бюджети'],
     ['/settings', 'Налаштування'],

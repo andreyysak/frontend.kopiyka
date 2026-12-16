@@ -1,0 +1,99 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Чек</h1>
+    <a class="btn" routerLink="/receipts">Усі чеки</a>
+  </header>
+
+  @if (receipt(); as found) {
+    <div class="split">
+      <section class="file">
+        <app-receipt-file [receiptId]="found.id" [zoom]="zoom()" />
+        @if (found.mime_type.startsWith('image/')) {
+          <div class="zoom">
+            <button type="button" class="btn" aria-label="Зменшити" (click)="zoomBy(-0.25)">
+              −
+            </button>
+            <button type="button" class="btn" aria-label="Збільшити" (click)="zoomBy(0.25)">
+              +
+            </button>
+          </div>
+        }
+      </section>
+
+      <form [formGroup]="form" (ngSubmit)="confirm()">
+        <p class="status" [attr.data-status]="found.status" aria-live="polite">
+          {{ labels[found.status] }}
+        </p>
+        @if (working()) {
+          <p class="muted">Результат з’явиться тут сам, нічого оновлювати не треба.</p>
+        }
+        @if (found.error_message) {
+          <p class="error-text">{{ found.error_message }}</p>
+        }
+        @if (found.duplicate_of; as original) {
+          <a class="btn" [routerLink]="['/receipts', original]">Відкрити оригінальний чек</a>
+        }
+        @if (editable()) {
+          <label class="field">Магазин<input formControlName="merchant" maxlength="255" /></label>
+          <label class="field">
+            Дата і час<input formControlName="spentAt" type="datetime-local" />
+          </label>
+          <label class="field">
+            Сума<input class="num" formControlName="amount" inputmode="decimal" />
+          </label>
+          <label class="field">
+            Категорія
+            <select formControlName="category">
+              <option [ngValue]="null">Без категорії</option>
+              @for (category of categories(); track category.id) {
+                <option [ngValue]="category.id">{{ category.icon }} {{ category.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (found.items.length) {
+          <table>
+            <thead>
+              <tr>
+                <th>Позиція</th>
+                <th>Сума</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of found.items; track item.id) {
+                <tr>
+                  <td>{{ item.name }}</td>
+                  <td class="num">{{ money(item.total, found.currency ?? '') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (error(); as message) {
+          <p class="error-text" role="alert">{{ message }}</p>
+        }
+        <div class="buttons">
+          @if (editable()) {
+            <button class="btn primary" [disabled]="busy()">
+              {{ found.status === 'confirmed' ? 'Зберегти' : 'Підтвердити' }}
+            </button>
+          }
+          @if (['parsed', 'failed', 'duplicate'].includes(found.status)) {
+            <button type="button" class="btn" [disabled]="busy()" (click)="reprocess()">
+              Розпізнати ще раз
+            </button>
+          }
+          @if (found.status !== 'processing') {
+            <button type="button" class="btn danger" [disabled]="busy()" (click)="remove()">
+              {{ confirmingDelete() ? 'Точно видалити чек і витрату?' : 'Видалити' }}
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+  } @else if (error()) {
+    <p class="error-text" role="alert">{{ error() }}</p>
+  } @else {
+    <div class="skeleton"></div>
+  }
+</div>

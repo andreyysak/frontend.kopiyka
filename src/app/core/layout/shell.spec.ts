@@ -54,6 +54,10 @@ describe('Shell', () => {
     return document.querySelector<HTMLElement>('.mat-mdc-menu-panel')!;
   };
 
+  it('has a global upload button', () => {
+    expect(el.querySelector('.topbar .upload')?.getAttribute('href')).toBe('/receipts');
+  });
+
   it('has settings in the profile menu', async () => {
     expect(hrefs(await openProfile(), 'a')).toEqual(['/settings']);
   });

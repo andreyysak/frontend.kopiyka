@@ -1,15 +1,8 @@
 import { Routes } from '@angular/router';
-import { PageStub } from '../../shared/ui/page-stub';
+import { ReceiptReview } from './receipt-review';
+import { ReceiptsPage } from './receipts-page';
 
 export const RECEIPTS_ROUTES: Routes = [
-  {
-    path: '',
-    component: PageStub,
-    title: 'Чеки',
-    data: {
-      heading: 'Чеки',
-      description: 'Завантаження чеків і статус розпізнавання.',
-      ticket: 'KOP-52',
-    },
-  },
+  { path: '', component: ReceiptsPage, title: 'Чеки' },
+  { path: ':id', component: ReceiptReview, title: 'Чек' },
 ];
