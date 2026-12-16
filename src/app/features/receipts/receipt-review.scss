@@ -80,4 +80,8 @@ table {
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .file app-receipt-file {
+    max-height: 34dvh;
+  }
 }

@@ -81,3 +81,14 @@ app-receipt-file {
 .more {
   justify-self: center;
 }
+
+@media (max-width: 520px) {
+  .tabs {
+    gap: var(--space-3);
+    justify-content: space-between;
+
+    a {
+      font-size: 12px;
+    }
+  }
+}

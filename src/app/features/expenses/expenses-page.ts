@@ -78,6 +78,8 @@ export class ExpensesPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly categoriesError = signal<string | null>(null);
+  /** Phones only: on wider screens the filters are always visible. */
+  protected readonly filtersOpen = signal(false);
   private page = 1;
   private request = 0;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;

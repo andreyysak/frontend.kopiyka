@@ -34,7 +34,8 @@ interface Upload {
       (dragleave)="over.set(false)"
       (drop)="drop($event)"
     >
-      <p>Перетягни сюди чек, встав скріншот (⌘V) або</p>
+      <p class="desktop-hint">Перетягни сюди чек, встав скріншот (⌘V) або</p>
+      <p class="touch-hint">Сфотографуй чек або обери файл</p>
       <div class="buttons">
         <label class="btn primary">
           Обрати файли
@@ -103,12 +104,19 @@ interface Upload {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-    .camera {
+    .camera,
+    .touch-hint {
       display: none;
     }
     @media (pointer: coarse) {
       .camera {
         display: inline-flex;
+      }
+      .touch-hint {
+        display: block;
+      }
+      .desktop-hint {
+        display: none;
       }
     }
     .hint {

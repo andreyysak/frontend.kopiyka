@@ -259,6 +259,20 @@ describe('ExpensesPage', () => {
     expect(navigations).toEqual([{ category: '3' }, { category: null }]);
   });
 
+  it('opens and closes the filters on phones', async () => {
+    await render();
+    const toggle = el().querySelector<HTMLButtonElement>('.filters-toggle')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await settle();
+    expect(el().querySelector('.filters.open')).not.toBeNull();
+    expect(toggle.textContent).toContain('Сховати фільтри');
+    toggle.click();
+    fixture.componentRef.setInput('source', 'bank');
+    await settle();
+    expect(toggle.textContent).toContain('Фільтри · увімкнені');
+  });
+
   it('resets the filters', async () => {
     await render();
     fixture.componentRef.setInput('from', '2026-12-01');
