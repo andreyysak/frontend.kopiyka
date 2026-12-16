@@ -11,6 +11,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Git: finished work goes straight into `develop`, one commit per ticket with the Jira key in the message, no pull requests; releases `develop → main`.
 - User-facing text is in Ukrainian.
 
+## Local data without a bot
+
+```bash
+(cd ../backend.kopiyka && uv run python -m app.scripts.seed_demo)   # demo data + one-time login link
+(cd ../backend.kopiyka && uv run uvicorn app.main:app --reload)     # API on :8000
+```
+
+Open the printed `http://localhost:4200/auth/callback?token=…` link to log in. It works once, for 5 minutes; run the script again for a new one.
+
 ## Stack
 
 Angular 22 (standalone, zoneless, signals) · TypeScript strict · SCSS · Angular Material + CDK · ng-openapi-gen · Vitest · angular-eslint · Prettier. Node 22 (`.nvmrc`; Angular 22 does not run on Node 20).
@@ -31,7 +40,7 @@ npm run api:generate   # regenerate the client from ../backend.kopiyka/openapi.j
 ## Architecture
 
 ```
-src/app/core/            app-wide singletons: layout shell, theme, title strategy, (later) auth
+src/app/core/            app-wide singletons: auth, layout shell, theme, title strategy
 src/app/core/api/generated/   generated client — never edit by hand
 src/app/features/<name>/ one lazy-loaded feature per route, with its own <name>.routes.ts
 src/app/shared/ui/       reusable presentational components, no API calls

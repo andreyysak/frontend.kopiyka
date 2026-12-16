@@ -1,15 +1,7 @@
 import { Routes } from '@angular/router';
-import { PageStub } from '../../shared/ui/page-stub';
+import { guestGuard } from '../../core/auth/auth.guards';
+import { Login } from './login';
 
 export const LOGIN_ROUTES: Routes = [
-  {
-    path: '',
-    component: PageStub,
-    title: 'Вхід',
-    data: {
-      heading: 'Вхід',
-      description: 'Вхід через Telegram.',
-      ticket: 'KOP-50',
-    },
-  },
+  { path: '', component: Login, title: 'Вхід', canActivate: [guestGuard] },
 ];

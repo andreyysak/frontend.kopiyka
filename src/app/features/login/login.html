@@ -1,0 +1,24 @@
+<main>
+  <img src="icon-192.png" alt="" width="72" height="72" />
+  <header>
+    <h1>копійка</h1>
+    <p>Витрати рахуються самі. Від тебе лише чек.</p>
+  </header>
+
+  @if (botName) {
+    <div class="widget" #widget></div>
+    <p class="or">або</p>
+  }
+  <ol>
+    <li><span class="num">01</span> Відкрий бота Копійки в Telegram</li>
+    <li>
+      <span class="num">02</span>
+      <span>Надішли йому <code class="num">/web</code></span>
+    </li>
+    <li><span class="num">03</span> Перейди за посиланням, воно діє 5 хвилин</li>
+  </ol>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</main>

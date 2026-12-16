@@ -30,9 +30,14 @@
       >
         <app-icon [name]="theme.theme()" />
       </button>
-      <a class="round" routerLink="/settings" aria-label="Профіль">
+      <button type="button" class="round" aria-label="Профіль" [matMenuTriggerFor]="profile">
         <app-icon name="user" />
-      </a>
+      </button>
+      <mat-menu #profile="matMenu" xPosition="before">
+        <div class="mat-mdc-menu-item" role="presentation">{{ userName() }}</div>
+        <a mat-menu-item routerLink="/settings">Налаштування</a>
+        <button type="button" mat-menu-item (click)="auth.logout()">Вийти</button>
+      </mat-menu>
     </div>
   </header>
   <main>
