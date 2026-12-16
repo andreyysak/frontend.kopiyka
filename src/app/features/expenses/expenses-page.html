@@ -1,0 +1,151 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Витрати</h1>
+    <div class="actions">
+      <button type="button" class="btn" (click)="exportCsv()">Експорт CSV</button>
+      <button type="button" class="btn primary" (click)="open(null)">+ Витрата</button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <label class="field search">
+      Пошук
+      <input
+        type="search"
+        placeholder="Магазин або нотатка"
+        maxlength="100"
+        [value]="q() ?? ''"
+        (input)="search($any($event.target).value)"
+      />
+    </label>
+    <label class="field">
+      Період
+      <select name="period" (change)="setPeriod($any($event.target).value)">
+        <option value="" [selected]="!period()">
+          {{ from() || to() ? 'Довільний' : 'Увесь час' }}
+        </option>
+        <option value="today" [selected]="period() === 'today'">Сьогодні</option>
+        <option value="week" [selected]="period() === 'week'">Тиждень</option>
+        <option value="month" [selected]="period() === 'month'">Місяць</option>
+        <option value="year" [selected]="period() === 'year'">Рік</option>
+      </select>
+    </label>
+    <label class="field">
+      З
+      <input
+        type="date"
+        [value]="from() ?? ''"
+        (change)="setDay('from', $any($event.target).value)"
+      />
+    </label>
+    <label class="field">
+      До
+      <input type="date" [value]="to() ?? ''" (change)="setDay('to', $any($event.target).value)" />
+    </label>
+    <label class="field">
+      Сума від
+      <input
+        inputmode="decimal"
+        [value]="min() ?? ''"
+        (change)="patch({ min: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      Сума до
+      <input
+        inputmode="decimal"
+        [value]="max() ?? ''"
+        (change)="patch({ max: $any($event.target).value })"
+      />
+    </label>
+    <label class="field">
+      Джерело
+      <select name="source" (change)="patch({ source: $any($event.target).value })">
+        <option value="" [selected]="!source()">Усі</option>
+        @for (entry of sources; track entry[0]) {
+          <option [value]="entry[0]" [selected]="source() === entry[0]">{{ entry[1] }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      Сортування
+      <select name="sort" (change)="patch({ sort: $any($event.target).value })">
+        <option value="" [selected]="!sort()">Спочатку нові</option>
+        <option value="spent_at" [selected]="sort() === 'spent_at'">Спочатку старі</option>
+        <option value="-amount" [selected]="sort() === '-amount'">Спочатку дорожчі</option>
+        <option value="amount" [selected]="sort() === 'amount'">Спочатку дешевші</option>
+      </select>
+    </label>
+    <div class="field">
+      Категорії
+      <button type="button" class="btn" [matMenuTriggerFor]="categoryMenu">
+        {{ selectedCategories().length ? 'Обрано: ' + selectedCategories().length : 'Усі' }}
+      </button>
+    </div>
+    @if (filtered()) {
+      <button type="button" class="btn reset" (click)="reset()">Скинути</button>
+    }
+  </div>
+  <mat-menu #categoryMenu="matMenu">
+    @for (item of categories(); track item.id) {
+      <button
+        type="button"
+        mat-menu-item
+        role="menuitemcheckbox"
+        [attr.aria-checked]="selectedCategories().includes(item.id)"
+        (click)="$event.stopPropagation(); toggleCategory(item.id)"
+      >
+        {{ selectedCategories().includes(item.id) ? '✓' : '' }} {{ item.icon }} {{ item.name }}
+      </button>
+    }
+  </mat-menu>
+
+  @if (categoriesError(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+
+  @for (group of groups(); track group.label) {
+    <section>
+      <h2>
+        <span>{{ group.label }}</span>
+        @if (group.total) {
+          <span class="num">{{ group.total }}</span>
+        }
+      </h2>
+      @for (expense of group.items; track expense.id) {
+        <button type="button" class="expense" (click)="open(expense)">
+          <span class="icon" [style.--category]="expense.category?.color">
+            {{ expense.category?.icon || '·' }}
+          </span>
+          <span class="what">
+            <span class="merchant">{{ expense.merchant || expense.note || 'Без назви' }}</span>
+            <span class="meta">
+              {{ expense.category?.name ?? 'Без категорії' }} · {{ sourceLabels[expense.source] }}
+            </span>
+          </span>
+          @if (expense.receipt_id) {
+            <app-receipt-file [receiptId]="expense.receipt_id" [thumb]="true" />
+          }
+          <span class="amount num">{{ money(expense.amount, expense.currency) }}</span>
+        </button>
+      }
+    </section>
+  } @empty {
+    @if (!loading() && !error()) {
+      <p class="empty">
+        {{ filtered() ? 'За цими фільтрами нічого немає.' : 'Витрат поки немає.' }}
+      </p>
+    }
+  }
+
+  @if (loading()) {
+    @for (row of [1, 2, 3, 4]; track row) {
+      <div class="skeleton"></div>
+    }
+  } @else if (hasMore()) {
+    <button type="button" class="btn more" (click)="loadMore()">Показати ще</button>
+  }
+</div>

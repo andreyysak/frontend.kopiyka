@@ -11,7 +11,8 @@
     "test:ci": "ng test --watch=false --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "api:generate": "ng-openapi-gen -c ng-openapi-gen.json"
+    "api:generate": "ng-openapi-gen -c ng-openapi-gen.json",
+    "login": "link=$(cd ../backend.kopiyka && uv run python -m app.scripts.seed_demo | grep -o 'http://.*') && open \"$link\""
   },
   "private": true,
   "packageManager": "npm@10.9.9",

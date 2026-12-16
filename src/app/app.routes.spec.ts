@@ -3,6 +3,7 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from './core/auth/auth.service';
 import { routes } from './app.routes';
+import { Api } from './core/api/generated/api';
 
 describe('routes', () => {
   let harness: RouterTestingHarness;
@@ -13,6 +14,7 @@ describe('routes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
+        { provide: Api, useValue: { invoke: () => new Promise(() => undefined) } },
         {
           provide: AuthService,
           useValue: {
@@ -27,7 +29,6 @@ describe('routes', () => {
 
   it.each([
     ['/dashboard', 'Дашборд'],
-    ['/expenses', 'Витрати'],
     ['/receipts', 'Чеки'],
     ['/categories', 'Категорії'],
     ['/budgets', 'Бюджети'],

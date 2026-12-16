@@ -1,0 +1,64 @@
+<form class="dialog-body" [formGroup]="form" (ngSubmit)="save()">
+  <h2>{{ expense ? 'Витрата' : 'Нова витрата' }}</h2>
+  <div class="row">
+    <label class="field">
+      Сума, {{ currency }}
+      <input class="num" formControlName="amount" inputmode="decimal" placeholder="0,00" />
+    </label>
+    <label class="field">
+      Дата і час
+      <input formControlName="spentAt" type="datetime-local" />
+    </label>
+  </div>
+  <label class="field">
+    Категорія
+    <select formControlName="category">
+      <option [ngValue]="null">Без категорії</option>
+      @for (category of categories(); track category.id) {
+        <option [ngValue]="category.id">{{ category.icon }} {{ category.name }}</option>
+      }
+      @if (expense?.category; as current) {
+        @if (current.is_archived) {
+          <option [ngValue]="current.id">{{ current.name }} (в архіві)</option>
+        }
+      }
+    </select>
+  </label>
+  <label class="field">
+    Магазин
+    <input formControlName="merchant" maxlength="255" />
+  </label>
+  <label class="field">
+    Нотатка
+    <textarea formControlName="note" rows="2" maxlength="2000"></textarea>
+  </label>
+
+  @if (receipt(); as found) {
+    @if (found.items.length) {
+      <ul class="items">
+        @for (item of found.items; track item.id) {
+          <li>
+            <span>{{ item.name }}</span>
+            <span class="num">{{ money(item.total, currency) }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (showFile()) {
+      <app-receipt-file [receiptId]="found.id" />
+    } @else {
+      <button type="button" class="btn" (click)="showFile.set(true)">Показати оригінал чека</button>
+    }
+  }
+
+  @if (error(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+  <div class="buttons">
+    @if (expense) {
+      <button type="button" class="btn danger" (click)="remove()">Видалити</button>
+    }
+    <button type="button" class="btn" (click)="close()">Скасувати</button>
+    <button class="btn primary" [disabled]="saving()">Зберегти</button>
+  </div>
+</form>
