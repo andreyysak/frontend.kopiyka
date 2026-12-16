@@ -1,0 +1,204 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Дашборд</h1>
+    <div class="periods">
+      @for (option of periods; track option.value) {
+        <button
+          type="button"
+          [class.active]="custom() ? option.value === 'custom' : range().period === option.value"
+          (click)="select(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (custom()) {
+    <form class="custom" (submit)="$event.preventDefault(); applyCustom(start.value, end.value)">
+      <label class="field">З<input #start type="date" [value]="range().from" /></label>
+      <label class="field">До<input #end type="date" [value]="range().to" /></label>
+      <button class="btn">Показати</button>
+    </form>
+  }
+
+  <div class="navigator">
+    @if (range().period !== 'custom') {
+      <button type="button" class="btn" aria-label="Попередній період" (click)="move(-1)">←</button>
+    }
+    <span>{{ label() }}</span>
+    @if (range().period !== 'custom') {
+      <button type="button" class="btn" aria-label="Наступний період" (click)="move(1)">→</button>
+    }
+  </div>
+
+  @if (summary.hasValue()) {
+    @let s = summary.value();
+    <dl class="kpis">
+      <div class="main">
+        <dt>Витрачено</dt>
+        <dd class="num">{{ money(s.total, s.currency) }}</dd>
+        <dd class="sub">{{ change(s.change_pct) }}</dd>
+      </div>
+      <div>
+        <dt>У середньому за день</dt>
+        <dd class="num">{{ money(s.daily_avg, s.currency) }}</dd>
+      </div>
+      <div>
+        <dt>Прогноз на кінець місяця</dt>
+        <dd class="num">{{ money(s.forecast_month_total, s.currency) }}</dd>
+      </div>
+      <div>
+        <dt>Чеків</dt>
+        <dd class="num">{{ s.receipts_count }}</dd>
+      </div>
+    </dl>
+  } @else if (summary.error()) {
+    <p class="widget-error" role="alert">
+      Не вдалося порахувати підсумки.
+      <button type="button" class="btn" (click)="summary.reload()">Ще раз</button>
+    </p>
+  } @else {
+    <div class="skeleton tall"></div>
+  }
+
+  <div class="grid">
+    <section class="wide">
+      <h2>Динаміка</h2>
+      @if (series.hasValue()) {
+        <app-chart label="Витрати за періодами" [option]="seriesOption()" />
+      } @else if (series.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити динаміку.
+          <button type="button" class="btn" (click)="series.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+
+    <section class="wide">
+      <h2>За категоріями</h2>
+      @if (categories.hasValue()) {
+        @if (categories.value().length) {
+          <div class="donut">
+            <app-chart
+              label="Розподіл витрат за категоріями"
+              [option]="donutOption()"
+              (picked)="drillIndex($event)"
+            />
+            <ul>
+              @for (row of categories.value(); track row.category_id) {
+                <li>
+                  <button type="button" (click)="drill(row.category_id)">
+                    <i [style.background]="row.color || 'var(--text-muted)'"></i>
+                    <span>{{ row.name }}</span>
+                    <span class="num">{{ money(row.total) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <p class="empty">За цей період витрат немає.</p>
+        }
+      } @else if (categories.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити категорії.
+          <button type="button" class="btn" (click)="categories.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+
+    <section>
+      <h2>Де</h2>
+      @if (merchants.hasValue()) {
+        @for (row of merchants.value(); track row.merchant) {
+          <div class="bar">
+            <span>{{ row.merchant }}</span>
+            <span class="num">{{ money(row.total) }}</span>
+            <i [style.width.%]="width(row.total, merchants.value())"></i>
+          </div>
+        } @empty {
+          <p class="empty">Магазинів за цей період немає.</p>
+        }
+      } @else if (merchants.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити магазини.
+          <button type="button" class="btn" (click)="merchants.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+
+    <section>
+      <h2>Що</h2>
+      @if (items.hasValue()) {
+        @for (row of items.value(); track row.name) {
+          <div class="bar">
+            <span>{{ row.name }}</span>
+            <span class="num">{{ money(row.total) }}</span>
+            <i [style.width.%]="width(row.total, items.value())"></i>
+          </div>
+        } @empty {
+          <p class="empty">Позицій з чеків за цей період немає.</p>
+        }
+      } @else if (items.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити позиції.
+          <button type="button" class="btn" (click)="items.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+
+    <section>
+      <h2>Бюджети</h2>
+      @if (budgets.hasValue()) {
+        @for (row of budgets.value(); track row.budget_id) {
+          <div class="bar budget" [attr.data-status]="row.status">
+            <span>{{ row.category?.name ?? 'Загальний' }} · {{ statusLabels[row.status] }}</span>
+            <span class="num"
+              >{{ money(row.spent, row.currency) }} / {{ money(row.limit, row.currency) }}</span
+            >
+            <i [style.width.%]="row.progress > 1 ? 100 : row.progress * 100"></i>
+          </div>
+        } @empty {
+          <p class="empty">Бюджетів немає. <a routerLink="/budgets">Додати</a></p>
+        }
+      } @else if (budgets.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити бюджети.
+          <button type="button" class="btn" (click)="budgets.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+
+    <section>
+      <h2>Останні витрати <a routerLink="/expenses">Усі</a></h2>
+      @if (recent.hasValue()) {
+        @for (row of recent.value().items; track row.id) {
+          <div class="recent">
+            <span>{{ row.merchant || row.note || 'Без назви' }}</span>
+            <span class="num">{{ money(row.amount, row.currency) }}</span>
+          </div>
+        } @empty {
+          <p class="empty">Витрат поки немає.</p>
+        }
+      } @else if (recent.error()) {
+        <p class="widget-error" role="alert">
+          Не вдалося завантажити витрати.
+          <button type="button" class="btn" (click)="recent.reload()">Ще раз</button>
+        </p>
+      } @else {
+        <div class="skeleton tall"></div>
+      }
+    </section>
+  </div>
+</div>
